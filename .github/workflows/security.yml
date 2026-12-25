@@ -201,9 +201,17 @@ jobs:
       - name: Install pinned auditor
         run: python -m pip install --require-hashes --requirement ocr/audit-requirements.lock
       - name: Audit pinned runtime requirements
+        # Audit exception (no patched release): CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9, Pillow ImageMath
+        # integer divide/modulo overflow (DoS). Pillow 13.0.0 is the latest release and has no fix.
+        # ocr_service/engine.py (_decode) only opens JPEG, PNG and WebP and calls Image.open,
+        # ImageOps.exif_transpose and convert("RGB"); neither it nor paddleocr 3.7.0 or paddlex 3.7.2
+        # calls ImageMath. SLA exception: the [Vulnerability SLA] tracker for this advisory.
+        # Approved: Hunter Nakagawa, 2026-12-25.
+        # Remove once Pillow ships a fixed release (bump the lock and drop this flag), or re-review as
+        # soon as any OCR code or dependency starts calling ImageMath.
         run: |
           python -m pip_audit --requirement ocr/audit-requirements.lock --disable-pip
-          python -m pip_audit --requirement ocr/requirements.lock --disable-pip
+          python -m pip_audit --requirement ocr/requirements.lock --disable-pip --ignore-vuln CVE-2026-137940
 
   backend-sast:
     name: Backend SAST (CodeQL)
