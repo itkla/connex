@@ -1,5 +1,11 @@
 allowBuilds:
   esbuild: true
+overrides:
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (high) plus four moderates: domutils through 4.0.2, reached
+  # through @react-email/render > html-to-text > htmlparser2. No 3.x fix exists, and domutils 4 needs
+  # htmlparser2 12's domhandler 6. html-to-text only runs for plain-text rendering, which render.tsx
+  # does not request, so the override leaves the generated templates unchanged.
+  'htmlparser2@<12': ^12.0.0
 # Supply-chain resolution policy (#835). Owner decision 2026-09-19: versions younger
 # than one day and versions without registry publish time are refused, and a
 # package whose trust evidence (staged publish, trusted publisher, provenance)
