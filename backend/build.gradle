@@ -70,6 +70,10 @@ repositories {
 ext['tomcat.version'] = '11.0.27'
 ext['jackson-2-bom.version'] = '2.21.7'
 ext['jackson-bom.version'] = '3.1.7'
+// Boot 4.1.1 manages Spring Security 7.1.1, inside the affected ranges of the Dependabot advisories
+// on spring-security-web ([7.1.0,7.1.2] and [7.1.0,7.1.1)). 7.1.4 is the newest patch on the same line.
+// Drop this once the Boot version manages 7.1.3 or later.
+ext['spring-security.version'] = '7.1.4'
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
