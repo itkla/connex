@@ -22,6 +22,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +62,7 @@ import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.test.authenticator.webauthn.NoneAttestationAuthenticator;
 import com.webauthn4j.test.authenticator.webauthn.WebAuthnAuthenticatorAdaptor;
 import com.webauthn4j.test.client.ClientPlatform;
+import com.webauthn4j.verifier.exception.MaliciousCounterValueException;
 
 import ooo.klae.connex.backend.beans.Organization;
 import ooo.klae.connex.backend.beans.User;
@@ -185,8 +187,7 @@ class WebAuthnRoundTripTest {
         assertEquals(12, userCredentials.findByCredentialId(passkey.credential().getCredentialId()).getSignatureCount());
         passkey.authenticator().setCountUpEnabled(false);
         RelyingPartyAuthenticationRequest replay = assertion(passkey);
-        assertThrows(BadCredentialsException.class,
-            () -> transaction.execute(status -> passkey.ops().authenticate(replay)));
+        assertReplayRejected(() -> transaction.execute(status -> passkey.ops().authenticate(replay)));
         assertEquals(12, userCredentials.findByCredentialId(passkey.credential().getCredentialId()).getSignatureCount());
     }
 
@@ -202,7 +203,7 @@ class WebAuthnRoundTripTest {
         assertEquals(passkey.handle(), passkey.ops().authenticate(assertion(passkey)).getId());
         passkey.authenticator().setCountUpEnabled(false);
         RelyingPartyAuthenticationRequest replay = assertion(passkey);
-        assertThrows(BadCredentialsException.class, () -> passkey.ops().authenticate(replay));
+        assertReplayRejected(() -> passkey.ops().authenticate(replay));
         assertEquals(1, userCredentials.findByCredentialId(passkey.credential().getCredentialId()).getSignatureCount());
     }
 
@@ -324,6 +325,18 @@ class WebAuthnRoundTripTest {
                 .build();
 
         return new RelyingPartyAuthenticationRequest(request, asrCred);
+    }
+
+    /**
+     * A replayed assertion must be refused by a counter check. Spring Security 7.1.4 lets webauthn4j's own
+     * counter rejection propagate instead of wrapping it in BadCredentialsException; WebAuthnController turns
+     * either into a failed login, so both count as the same refusal here.
+     */
+    private static void assertReplayRejected(Executable replay) {
+        RuntimeException rejected = assertThrows(RuntimeException.class, replay);
+        assertTrue(rejected instanceof BadCredentialsException
+                || rejected instanceof MaliciousCounterValueException,
+            () -> "replay must be refused by a counter check, got " + rejected);
     }
 
     private static void await(CountDownLatch latch) throws InterruptedException {
