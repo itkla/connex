@@ -274,7 +274,7 @@ for (const locale of ["en", "ja"] as const) {
             await route.fulfill({
                 status: 200,
                 contentType: "application/json",
-                body: JSON.stringify({ expiresAt: "2026-12-31T00:00:00Z" }),
+                body: JSON.stringify({ expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() }),
             });
         });
         await page.route("**/api/business-cards/import", async (route) => {

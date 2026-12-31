@@ -17,7 +17,8 @@ overrides:
   ip-address: ^10.7.4
   # Caret on 4.x: every dependent asks for ^4, and the former >= floor resolved 5.2.3,
   # the line GHSA-r3ph-w7gj-g6xm (moderate) affects.
-  js-yaml: ^4.3.2
+  # GHSA-2xrw-5p2q-h55j (high) is fixed in 4.3.3.
+  js-yaml: ^4.3.3
   postcss: '>=8.5.25'
   'nanoid@3': '^3.3.18'
   # GHSA-hxh3-vqpv-xpqv (moderate), fixed in 4.13.7; GHSA-5r4p-p66f-jhc7 (moderate), fixed in 4.13.11.
@@ -37,8 +38,11 @@ overrides:
   prosemirror-view: ^1.42.3
   # GHSA-g3hv-75wg-m249 (moderate): minimatch 7.x to 11.0.0 through ts-morph and typescript-estree, fixed in 11.0.1 with no
   # patch on the older lines. GHSA-cf2h-pxjq-68xw (high, <=11.0.6), GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75
-  # (moderate, <=11.0.7) are fixed in 11.0.8. The bound leaves the unaffected 3.x line alone.
-  'minimatch@>=7 <11.0.8': ^11.0.8
+  # (moderate, <=11.0.7) are fixed in 11.0.8. GHSA-69rp-mmxg-f33g (moderate, <=11.0.22, also in
+  # @isaacs/nonrecursive-glob-match <=1.1.10) and GHSA-p9q2-3w37-w9wr (moderate) are fixed in 11.0.25.
+  # The bound leaves the unaffected 3.x line alone.
+  'minimatch@>=7 <11.0.25': ^11.0.25
+  '@isaacs/nonrecursive-glob-match': ^1.1.11
   # One prosemirror-model for every ProseMirror package: prosemirror-view 1.42.5+ needs ^1.25.12,
   # and two copies break ProseMirror's Fragment/Node identity checks ("multiple versions of
   # prosemirror-model were loaded") on reparse, paste, drop and collaboration.
